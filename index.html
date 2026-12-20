@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abdullah Nil'in internet haritası</title>
+<meta name="description" content="Abdullah Nil'in yayındaki siteleri ve sosyal hesapları, bir hat haritasında. Her durağın ışığı sitenin şu an açık olup olmadığını gösterir.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --zemin: #EEF1F4;      /* mine tabela grisi */
+    --murekkep: #17202B;
+    --soluk: #5B6573;
+    --cizgi: #CCD3DB;
+    --kart: #FFFFFF;
+    --acik: #1F9D55;
+    --kapali: #D52B2B;
+    --bakiliyor: #9AA4AF;
+    --hat-a: #2A57D6;      /* abdullahnil.com */
+    --hat-n: #E8A317;      /* nilhub.net */
+        --hat-s: #D2387E;      /* sosyal */
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--zemin); color: var(--murekkep);
+    font-family: "Overpass", "Segoe UI", system-ui, sans-serif; font-size: 16px; line-height: 1.5;
+  }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--hat-a); outline-offset: 3px; border-radius: 4px; }
+
+  .sayfa { max-width: 1280px; margin: 0 auto; padding: 40px 28px 56px; }
+
+  header.bas { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px 40px; }
+  h1 { font-size: clamp(2.1rem, 4.6vw, 3.6rem); line-height: 1.02; font-weight: 800; letter-spacing: -0.02em; margin: 0; max-width: 14ch; }
+  .giris { color: var(--soluk); max-width: 52ch; margin: 14px 0 0; }
+  .ozet { display: flex; align-items: center; gap: 16px; }
+  .sayac { font-size: 2.4rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+  .sayac small { font-size: 1rem; font-weight: 600; color: var(--soluk); }
+  .ozet p { margin: 0; color: var(--soluk); font-size: .92rem; line-height: 1.35; }
+  button.yenile {
+    white-space: nowrap;
+    font: inherit; font-weight: 600; font-size: .92rem; cursor: pointer;
+    background: var(--murekkep); color: #fff; border: 0; border-radius: 999px; padding: 10px 18px 8px;
+  }
+  button.yenile:disabled { opacity: .55; cursor: progress; }
+
+  .harita-kutu { margin: 32px -28px 0; overflow-x: auto; }
+  .kaydir { display: none; margin: 18px 0 0; color: var(--soluk); font-size: .88rem; }
+  .harita-kutu svg { display: block; width: 100%; max-width: 1100px; margin: 0 auto; min-width: 820px; height: auto; }
+
+  .hat { fill: none; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
+  .durak { cursor: pointer; }
+  .durak .govde { fill: #fff; stroke-width: 4.5; }
+  .durak .lamba { fill: var(--bakiliyor); transition: fill .3s; }
+  .durak[data-durum="acik"] .lamba { fill: var(--acik); }
+  .durak[data-durum="kapali"] .lamba { fill: var(--kapali); }
+  .durak[data-durum="dis"] .lamba { fill: none; }
+  .durak[data-durum="bakiliyor"] .lamba { animation: yanip 1s ease-in-out infinite alternate; }
+  @keyframes yanip { to { opacity: .25; } }
+  .durak .ad { font-size: 15px; font-weight: 800; fill: var(--murekkep); }
+  .durak .alan { font-size: 11.5px; fill: var(--soluk); }
+  .durak:hover .ad, .durak.secili .ad { fill: var(--hat-a); }
+  .durak.secili .govde { stroke-width: 6; }
+  .durak:focus { outline: none; }
+  .durak:focus-visible .govde { stroke: var(--murekkep); stroke-width: 6; }
+  .aktarma .govde { stroke: var(--murekkep); stroke-width: 6; }
+  .aktarma .ad { font-size: 24px; }
+  .aktarma .alan { font-size: 13px; }
+
+  .alt { display: grid; grid-template-columns: minmax(260px, 1fr) 2fr; gap: 40px; margin-top: 28px; }
+  .kart { align-self: start; background: var(--kart); border-radius: 18px; padding: 24px 24px 22px; }
+  .kart h2 { font-size: 1.5rem; line-height: 1.15; margin: 4px 0 6px; font-weight: 800; }
+  .kart .hat-adi { display: inline-flex; align-items: center; gap: 8px; font-size: .88rem; font-weight: 600; color: var(--soluk); }
+  .serit { width: 22px; height: 6px; border-radius: 3px; display: inline-block; }
+  .kart p { margin: 0 0 14px; }
+  .kart .durum-satiri { display: flex; align-items: center; gap: 8px; font-weight: 600; margin-bottom: 18px; }
+  .nokta { width: 11px; height: 11px; border-radius: 50%; background: var(--bakiliyor); flex: none; }
+  .nokta[data-durum="acik"] { background: var(--acik); }
+  .nokta[data-durum="kapali"] { background: var(--kapali); }
+  .nokta[data-durum="dis"] { background: transparent; border: 2px solid var(--bakiliyor); }
+  .git { display: inline-block; font-weight: 600; text-decoration: none; border-bottom: 2px solid currentColor; padding-bottom: 1px; }
+  .bos { color: var(--soluk); }
+
+  .tarife { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 32px; }
+  .tarife h3 { display: flex; align-items: center; gap: 10px; font-size: 1rem; margin: 0 0 6px; }
+  .tarife ul { list-style: none; margin: 0; padding: 0; }
+  .tarife li button {
+    all: unset; box-sizing: border-box; width: 100%; cursor: pointer;
+    display: grid; grid-template-columns: 11px 1fr auto; align-items: center; gap: 10px;
+    padding: 7px 8px; border-radius: 8px; border-bottom: 1px solid var(--cizgi);
+  }
+  .tarife li button:hover, .tarife li button.secili { background: #fff; }
+  .tarife li button:focus-visible { outline: 3px solid var(--hat-a); outline-offset: 0; }
+  .tarife .isim { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tarife .sure { color: var(--soluk); font-size: .85rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  footer { margin-top: 40px; color: var(--soluk); font-size: .88rem; max-width: 70ch; }
+  footer a { font-weight: 600; }
+
+  @media (max-width: 860px) {
+    .sayfa { padding: 28px 18px 44px; }
+    .harita-kutu { margin: 24px -18px 0; }
+    .alt { grid-template-columns: 1fr; gap: 28px; }
+    .kaydir { display: block; }
+    .ozet { flex-wrap: wrap; }
+  }
+  @media (max-width: 560px) { .tarife { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .durak[data-durum="bakiliyor"] .lamba { animation: none; } }
+</style>
+</head>
+<body>
+<div class="sayfa">
+  <header class="bas">
+    <div>
+      <h1>İnternetteki duraklarım</h1>
+      <p class="giris">Yayındaki sitelerim ve onlarda paylaştığım hesaplar, alan adına göre hatlara ayrıldı.
+        Her durağın ışığı o adresin şu an açık olup olmadığını gösterir; sayfa her dakika yeniden bakar.</p>
+    </div>
+    <div class="ozet" aria-live="polite">
+      <div class="sayac" id="sayac">–</div>
+      <p id="son-kontrol">Siteler kontrol ediliyor</p>
+      <button class="yenile" id="yenile" type="button">Şimdi kontrol et</button>
+    </div>
+  </header>
+
+  <p class="kaydir">Haritanın tamamı için yana kaydır.</p>
+  <div class="harita-kutu" id="harita-kutu">
+    <svg id="harita" viewBox="100 86 1020 534" role="group" aria-label="Site ve hesap haritası"></svg>
+  </div>
+
+  <div class="alt">
+    <section class="kart" id="ayrinti" aria-live="polite">
+      <p class="bos">Ayrıntısını görmek için haritadan ya da listeden bir durak seç.</p>
+    </section>
+    <section class="tarife" id="tarife" aria-label="Duraklar"></section>
+  </div>
+
+  <footer>
+    Işık yalnızca adrese tarayıcından ulaşılabildiğini gösterir; sayfanın içeriğini denetlemez. Sosyal hesaplar
+    başka şirketlerin sitelerinde olduğu için denetlenmez, içi boş halkayla gösterilir.
+    <a href="https://abdullahnil.com">abdullahnil.com</a>
+  </footer>
+</div>
+
+<script>
+/* Hatlar: her alan adı bir hat. yol = SVG çizgisi (0 0 1240 800 düzleminde). */
+const HATLAR = [
+  { id: "a", ad: "abdullahnil.com", renk: "var(--hat-a)", yol: "M180 380 H1020" },
+  { id: "n", ad: "nilhub.net", renk: "var(--hat-n)", yol: "M420 380 V220 L500 140 H780 M600 140 L680 220 H760" },
+  { id: "s", ad: "Sosyal hesaplar", renk: "var(--hat-s)", yol: "M420 380 V480 L500 560 H960" },
+];
+
+/* Duraklar. dis: true → başka şirketin sitesi, kontrol edilmez. etiket: alt | ust | sag | sol */
+const DURAKLAR = [
+  { hat: "a", x: 420, y: 380, aktarma: true, ad: "Abdullah Nil", adres: "https://abdullahnil.com", alan: "abdullahnil.com",
+    aciklama: "Kişisel sitem: projelerim, CV'm ve iletişim bilgilerim. Bütün hatların buluştuğu durak." },
+  { hat: "a", x: 180, y: 380, etiket: "ust", ad: "Blog", adres: "https://blog.abdullahnil.com", alan: "blog.abdullahnil.com",
+    aciklama: "Blogumun adresi; şimdilik yakında sayfası." },
+  { hat: "a", x: 300, y: 380, etiket: "alt", ad: "Eski site", adres: "https://eski.abdullahnil.com", alan: "eski.abdullahnil.com",
+    aciklama: "Kişisel sitemin önceki sürümü." },
+  { hat: "a", x: 540, y: 380, etiket: "ust", ad: "Drivux", adres: "https://drivux.abdullahnil.com", alan: "drivux.abdullahnil.com",
+    aciklama: "Linux için Google Drive istemcisi." },
+  { hat: "a", x: 660, y: 380, etiket: "alt", ad: "Tunelux", adres: "https://tunelux.abdullahnil.com", alan: "tunelux.abdullahnil.com",
+    aciklama: "Linux için VPN kontrol paneli." },
+  { hat: "a", x: 780, y: 380, etiket: "ust", ad: "NilTab", adres: "https://niltab.abdullahnil.com", alan: "niltab.abdullahnil.com",
+    aciklama: "Tarayıcının yeni sekmesini başlangıç paneline çeviren eklenti." },
+  { hat: "a", x: 900, y: 380, etiket: "alt", ad: "İDÜ IEEE", adres: "https://ieee.abdullahnil.com", alan: "ieee.abdullahnil.com",
+    aciklama: "İzmir Demokrasi Üniversitesi IEEE Öğrenci Kolu'nun sitesi." },
+  { hat: "a", x: 1020, y: 380, etiket: "ust", ad: "Konut", adres: "https://konut.abdullahnil.com", alan: "konut.abdullahnil.com",
+    aciklama: "İzmir'deki konut fiyatlarını tahmin eden veri madenciliği projem; hâlâ geliştiriliyor." },
+
+  { hat: "n", x: 600, y: 140, etiket: "ust", ad: "nilHub", adres: "https://nilhub.net", alan: "nilhub.net",
+    aciklama: "Belgeseller, programlar, dersler ve takip ettiğim kanallardan oluşan izleme seçkim." },
+  { hat: "n", x: 780, y: 140, etiket: "ust", ad: "nilAkademi", adres: "https://akademi.nilhub.net", alan: "akademi.nilhub.net",
+    aciklama: "Belgesellerle İngilizce: cümleler İngilizce ve Türkçe olarak videoyla birlikte akar." },
+  { hat: "n", x: 760, y: 220, etiket: "sag", dis: true, ad: "nil Archive", adres: "https://www.youtube.com/@nil.archive747", alan: "@nil.archive747",
+    aciklama: "Belgesel ağırlıklı YouTube arşivim; nilHub'dan da ulaşılıyor." },
+
+  { hat: "s", x: 560, y: 560, etiket: "alt", dis: true, ad: "GitHub", adres: "https://github.com/abdullahnil", alan: "@abdullahnil",
+    aciklama: "Açık kaynak projelerimin kodu." },
+  { hat: "s", x: 660, y: 560, etiket: "alt", dis: true, ad: "LinkedIn", adres: "https://www.linkedin.com/in/abdullahnil", alan: "in/abdullahnil",
+    aciklama: "Profesyonel profilim." },
+  { hat: "s", x: 760, y: 560, etiket: "alt", dis: true, ad: "X", adres: "https://x.com/nilistatic", alan: "@nilistatic",
+    aciklama: "X hesabım." },
+  { hat: "s", x: 860, y: 560, etiket: "alt", dis: true, ad: "Instagram", adres: "https://www.instagram.com/abdullahnil04", alan: "@abdullahnil04",
+    aciklama: "Instagram hesabım." },
+  { hat: "s", x: 960, y: 560, etiket: "alt", dis: true, ad: "YouTube Music", adres: "https://music.youtube.com/@nilistatic", alan: "@nilistatic",
+    aciklama: "Dinlediklerim ve oynatma listelerim." },
+];
+
+const DAKIKA = 60 * 1000;
+const svgNS = "http://www.w3.org/2000/svg";
+const hatBul = (id) => HATLAR.find((h) => h.id === id);
+DURAKLAR.forEach((d, i) => { d.no = i; d.durum = d.dis ? "dis" : "bakiliyor"; });
+
+function el(ad, oz = {}, ...cocuklar) {
+  const e = document.createElementNS(svgNS, ad);
+  for (const [k, v] of Object.entries(oz)) e.setAttribute(k, v);
+  e.append(...cocuklar);
+  return e;
+}
+
+/* ---------- harita ---------- */
+const svg = document.getElementById("harita");
+HATLAR.forEach((h) => svg.append(el("path", { class: "hat", d: h.yol, stroke: h.renk })));
+
+const ETIKET = {
+  alt: (d) => ({ x: d.x, y: d.y + 32, anchor: "middle" }),
+  ust: (d) => ({ x: d.x, y: d.y - 40, anchor: "middle" }),
+  sag: (d) => ({ x: d.x + 24, y: d.y - 2, anchor: "start" }),
+  sol: (d) => ({ x: d.x - 24, y: d.y - 2, anchor: "end" }),
+};
+
+DURAKLAR.forEach((d) => {
+  const hat = hatBul(d.hat);
+  const r = d.aktarma ? 17 : 11;
+  const yer = d.aktarma ? { x: d.x - 30, y: d.y - 64, anchor: "end" } : ETIKET[d.etiket](d);
+  const g = el("g", {
+    class: "durak" + (d.aktarma ? " aktarma" : ""), tabindex: "0", role: "button",
+    "data-durum": d.durum, "aria-label": `${d.ad}, ${d.alan}`,
+  },
+    el("circle", { class: "govde", cx: d.x, cy: d.y, r, stroke: hat.renk }),
+    el("circle", { class: "lamba", cx: d.x, cy: d.y, r: d.aktarma ? 7 : 5 }),
+    el("text", { class: "ad", x: yer.x, y: yer.y, "text-anchor": yer.anchor }, d.ad),
+    el("text", { class: "alan", x: yer.x, y: yer.y + (d.aktarma ? 20 : 16), "text-anchor": yer.anchor }, d.alan),
+  );
+  g.addEventListener("click", () => sec(d));
+  g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sec(d); } });
+  d.svg = g;
+  svg.append(g);
+});
+
+/* ---------- liste ---------- */
+const tarife = document.getElementById("tarife");
+HATLAR.forEach((h) => {
+  const ul = document.createElement("ul");
+  DURAKLAR.filter((d) => d.hat === h.id).forEach((d) => {
+    const li = document.createElement("li");
+    const b = document.createElement("button");
+    b.type = "button";
+    b.innerHTML = `<span class="nokta"></span><span class="isim"></span><span class="sure"></span>`;
+    b.querySelector(".isim").textContent = d.ad;
+    b.addEventListener("click", () => sec(d));
+    d.satir = b;
+    li.append(b); ul.append(li);
+  });
+  const bolum = document.createElement("div");
+  bolum.innerHTML = `<h3><span class="serit" style="background:${h.renk}"></span></h3>`;
+  bolum.querySelector("h3").append(h.ad);
+  bolum.append(ul);
+  tarife.append(bolum);
+});
+
+/* ---------- ayrıntı ---------- */
+let secili = null;
+function durumMetni(d) {
+  if (d.durum === "dis") return "Dış hesap, kontrol edilmiyor";
+  if (d.durum === "bakiliyor") return "Kontrol ediliyor";
+  if (d.durum === "acik") return `Açık, ${d.ms} ms içinde yanıt verdi`;
+  return "Ulaşılamıyor";
+}
+function sec(d) {
+  if (secili) { secili.svg.classList.remove("secili"); secili.satir.classList.remove("secili"); }
+  secili = d;
+  d.svg.classList.add("secili"); d.satir.classList.add("secili");
+  ayrintiCiz();
+}
+function ayrintiCiz() {
+  const d = secili;
+  if (!d) return;
+  const h = hatBul(d.hat);
+  const k = document.getElementById("ayrinti");
+  k.innerHTML = `<span class="hat-adi"><span class="serit" style="background:${h.renk}"></span><span></span></span>
+    <h2></h2><p></p><div class="durum-satiri"><span class="nokta"></span><span></span></div><a class="git" rel="noopener" target="_blank"></a>`;
+  k.querySelector(".hat-adi span:last-child").textContent = h.ad + " hattı";
+  k.querySelector("h2").textContent = d.ad;
+  k.querySelector("p").textContent = d.aciklama;
+  k.querySelector(".durum-satiri .nokta").dataset.durum = d.durum;
+  k.querySelector(".durum-satiri span:last-child").textContent = durumMetni(d);
+  const a = k.querySelector(".git");
+  a.href = d.adres;
+  a.textContent = new URL(d.adres).hostname.replace(/^www\./, "") + " adresini aç";
+}
+
+/* ---------- canlı kontrol ---------- */
+// Başka sitelerin yanıtı okunamaz (CORS); "no-cors" istek yalnızca adrese ulaşılıp ulaşılamadığını söyler.
+async function kontrol(d) {
+  const iptal = new AbortController();
+  const zaman = setTimeout(() => iptal.abort(), 8000);
+  const bas = performance.now();
+  try {
+    await fetch(d.adres + "/?_=" + Date.now(), { mode: "no-cors", cache: "no-store", signal: iptal.signal });
+    d.durum = "acik"; d.ms = Math.round(performance.now() - bas);
+  } catch {
+    d.durum = "kapali"; d.ms = null;
+  }
+  clearTimeout(zaman);
+  guncelle(d);
+}
+
+function guncelle(d) {
+  d.svg.dataset.durum = d.durum;
+  d.satir.querySelector(".nokta").dataset.durum = d.durum;
+  d.satir.querySelector(".sure").textContent =
+    d.durum === "acik" ? d.ms + " ms" : d.durum === "kapali" ? "kapalı" : d.durum === "dis" ? "dış hesap" : "…";
+  if (d === secili) ayrintiCiz();
+}
+
+const yenile = document.getElementById("yenile");
+async function hepsiniKontrolEt() {
+  yenile.disabled = true;
+  const siteler = DURAKLAR.filter((d) => !d.dis);
+  siteler.forEach((d) => { d.durum = "bakiliyor"; guncelle(d); });
+  // Sırayla: aynı anda ölçülürse aynı sunucudaki siteler aynı süreyi paylaşır
+  for (const d of siteler) await kontrol(d);
+  const acik = siteler.filter((d) => d.durum === "acik").length;
+  document.getElementById("sayac").innerHTML = `${acik}<small>/${siteler.length}</small>`;
+  const saat = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  document.getElementById("son-kontrol").innerHTML = `site açık<br>son kontrol ${saat}`;
+  yenile.disabled = false;
+}
+
+DURAKLAR.forEach(guncelle);
+sec(DURAKLAR[0]);
+// Dar ekranda harita aktarma durağı ortada açılsın
+const kutu = document.getElementById("harita-kutu");
+if (kutu.scrollWidth > kutu.clientWidth) kutu.scrollLeft = kutu.scrollWidth * (420 - 100) / 1020 - kutu.clientWidth / 2;
+yenile.addEventListener("click", hepsiniKontrolEt);
+hepsiniKontrolEt();
+setInterval(() => { if (!document.hidden) hepsiniKontrolEt(); }, DAKIKA);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) hepsiniKontrolEt(); });
+</script>
+</body>
+</html>
