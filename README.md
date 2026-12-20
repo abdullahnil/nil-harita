@@ -1,7 +1,7 @@
 # nil-harita
 
 Abdullah Nil'in yayındaki sitelerini ve bu sitelerde paylaşılan sosyal hesapları metro hat haritası biçiminde gösteren
-tek dosyalık sayfa (`index.html`; bağımlılık ve derleme adımı yok).
+tek dosyalık sayfa (`public/index.html`; bağımlılık ve derleme adımı yok).
 
 - Her alan adı bir hat: abdullahnil.com ve nilhub.net (nil Archive yan hattıyla); sosyal hesaplar ayrı hat.
 - **Canlı:** her sitenin ışığı tarayıcıdan yapılan bir istekle yanar (yeşil açık, kırmızı ulaşılamıyor). Sayfa her dakika
@@ -15,14 +15,17 @@ ulaşılamadığı anlaşılır. Cloudflare'in 502 gibi hata sayfaları da "aç�
 
 ## Durak eklemek / çıkarmak
 
-`index.html` içindeki `DURAKLAR` dizisine bir satır ekle: `hat`, `x`/`y` (0 0 1240 800 düzleminde, hat çizgisinin
+`public/index.html` içindeki `DURAKLAR` dizisine bir satır ekle: `hat`, `x`/`y` (0 0 1240 800 düzleminde, hat çizgisinin
 üstünde), `etiket` (`alt` / `ust` / `sag` / `sol`), `ad`, `adres`, `alan`, `aciklama`; dış hesapsa `dis: true`.
 Hat çizgileri `HATLAR` içindeki `yol` (SVG path) ile çizilir.
 
 Yönetim panelleri ve iç servisler bilerek haritada yok.
 
-## Önizleme
+## Önizleme ve yayın
 
 ```sh
-python3 -m http.server 8792   # http://127.0.0.1:8792/
+python3 -m http.server -d public 8792   # http://127.0.0.1:8792/
+cf deploy public                        # Cloudflare Workers (statik); adres: https://harita.abdullahnil.com
 ```
+
+Push otomatik yayınlamaz; değişiklikten sonra `cf deploy public` çalıştır.
