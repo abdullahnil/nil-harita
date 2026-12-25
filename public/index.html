@@ -49,7 +49,7 @@
 
   .harita-kutu { margin: 32px -28px 0; overflow-x: auto; }
   .kaydir { display: none; margin: 18px 0 0; color: var(--soluk); font-size: .88rem; }
-  .harita-kutu svg { display: block; width: 100%; max-width: 1100px; margin: 0 auto; min-width: 820px; height: auto; }
+  .harita-kutu svg { display: block; width: 100%; max-width: 1100px; margin: 0 auto; min-width: 916px; height: auto; }
 
   .hat { fill: none; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
   .durak { cursor: pointer; }
@@ -128,7 +128,7 @@
 
   <p class="kaydir">Haritanın tamamı için yana kaydır.</p>
   <div class="harita-kutu" id="harita-kutu">
-    <svg id="harita" viewBox="100 86 1020 534" role="group" aria-label="Site ve hesap haritası"></svg>
+    <svg id="harita" viewBox="100 86 1140 534" role="group" aria-label="Site ve hesap haritası"></svg>
   </div>
 
   <div class="alt">
@@ -148,7 +148,7 @@
 <script>
 /* Hatlar: her alan adı bir hat. yol = SVG çizgisi (0 0 1240 800 düzleminde). */
 const HATLAR = [
-  { id: "a", ad: "abdullahnil.com", renk: "var(--hat-a)", yol: "M180 380 H1020" },
+  { id: "a", ad: "abdullahnil.com", renk: "var(--hat-a)", yol: "M180 380 H1140" },
   { id: "n", ad: "nilhub.net", renk: "var(--hat-n)", yol: "M420 380 V220 L500 140 H780 M600 140 L680 220 H760" },
   { id: "s", ad: "Sosyal hesaplar", renk: "var(--hat-s)", yol: "M420 380 V480 L500 560 H960" },
 ];
@@ -165,11 +165,13 @@ const DURAKLAR = [
     aciklama: "Linux için Google Drive istemcisi." },
   { hat: "a", x: 660, y: 380, etiket: "alt", ad: "Tunelux", adres: "https://tunelux.abdullahnil.com", alan: "tunelux.abdullahnil.com",
     aciklama: "Linux için VPN kontrol paneli." },
-  { hat: "a", x: 780, y: 380, etiket: "ust", ad: "NilTab", adres: "https://niltab.abdullahnil.com", alan: "niltab.abdullahnil.com",
+  { hat: "a", x: 780, y: 380, etiket: "ust", ad: "OkayTux", adres: "https://okaytux.abdullahnil.com", alan: "okaytux.abdullahnil.com",
+    aciklama: "Linux masaüstünü Claude ile konuşarak kullanmayı sağlayan sesli yardımcı." },
+  { hat: "a", x: 900, y: 380, etiket: "alt", ad: "NilTab", adres: "https://niltab.abdullahnil.com", alan: "niltab.abdullahnil.com",
     aciklama: "Tarayıcının yeni sekmesini başlangıç paneline çeviren eklenti." },
-  { hat: "a", x: 900, y: 380, etiket: "alt", ad: "İDÜ IEEE", adres: "https://ieee.abdullahnil.com", alan: "ieee.abdullahnil.com",
+  { hat: "a", x: 1020, y: 380, etiket: "ust", ad: "İDÜ IEEE", adres: "https://ieee.abdullahnil.com", alan: "ieee.abdullahnil.com",
     aciklama: "İzmir Demokrasi Üniversitesi IEEE Öğrenci Kolu'nun sitesi." },
-  { hat: "a", x: 1020, y: 380, etiket: "ust", ad: "Konut", adres: "https://konut.abdullahnil.com", alan: "konut.abdullahnil.com",
+  { hat: "a", x: 1140, y: 380, etiket: "alt", ad: "Konut", adres: "https://konut.abdullahnil.com", alan: "konut.abdullahnil.com",
     aciklama: "İzmir'deki konut fiyatlarını tahmin eden veri madenciliği projem; hâlâ geliştiriliyor." },
 
   { hat: "n", x: 600, y: 140, etiket: "ust", ad: "nilHub", adres: "https://nilhub.net", alan: "nilhub.net",
@@ -327,7 +329,7 @@ DURAKLAR.forEach(guncelle);
 sec(DURAKLAR[0]);
 // Dar ekranda harita aktarma durağı ortada açılsın
 const kutu = document.getElementById("harita-kutu");
-if (kutu.scrollWidth > kutu.clientWidth) kutu.scrollLeft = kutu.scrollWidth * (420 - 100) / 1020 - kutu.clientWidth / 2;
+if (kutu.scrollWidth > kutu.clientWidth) kutu.scrollLeft = kutu.scrollWidth * (420 - 100) / 1140 - kutu.clientWidth / 2;
 yenile.addEventListener("click", hepsiniKontrolEt);
 hepsiniKontrolEt();
 setInterval(() => { if (!document.hidden) hepsiniKontrolEt(); }, DAKIKA);
